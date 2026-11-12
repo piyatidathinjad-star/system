@@ -98,6 +98,7 @@ button.sm{padding:4px 9px;font-size:12px}
   <input type="file" id="fDraft" accept=".json,application/json" hidden>
   <input type="file" id="fCust" accept=".xlsx,.xls,.json" hidden>
   <input type="file" id="fPay" accept=".xlsx,.xls,.json" hidden>
+  <input type="file" id="fAll" accept=".xlsx,.xls" hidden>
 </header>
 
 <div class="wrap">
@@ -109,12 +110,27 @@ button.sm{padding:4px 9px;font-size:12px}
     <div class="hint">เพิ่มได้หลายใบ — เลขที่ขึ้นต่อให้อัตโนมัติ ส่วนพิมพ์/PDF/ฉบับร่างเลือกได้ว่าเอาทุกใบหรือเฉพาะใบนี้</div>
   </div>
 
+  <div class="panel" id="dataPanel"><h2>ฐานข้อมูล · ส่งออก / นำเข้า Excel</h2>
+    <div class="hint" style="margin-top:0">ปุ่มเดียวครอบคลุม <b>ลูกค้า (การ์ด 2)</b> · <b>ผู้จ่ายเงิน (การ์ด 3)</b> · <b>รายการที่เพิ่มเอง (การ์ด 4)</b> · <b>เลขที่ใบเสร็จที่บันทึก (พร้อมวันที่ Save)</b> — ได้ไฟล์ Excel ไฟล์เดียว แยกชีทให้อัตโนมัติ และนำเข้าไฟล์เดิมได้ทุกชีทในครั้งเดียว</div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap">
+      <button id="bXlsAll">⬇ ส่งออก Excel (.xlsx)</button>
+      <button class="sec" id="bImpAll">⬆ นำเข้า Excel (.xls / .xlsx)</button>
+    </div>
+    <div class="hint" id="dataInfo"></div>
+    <details id="myItemsBox" style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;color:#1f3a5f">รายการที่เพิ่มเอง (การ์ด 4)</summary><div id="myItemsList" style="margin-top:6px"></div></details>
+  </div>
+
   <div class="panel"><h2><span class="n">1</span>ข้อมูลใบเสร็จ</h2>
     <div class="g">
       <div><label>เล่มที่</label><input type="text" id="book" value="001/2569"></div>
-      <div><label>เลขที่</label><input type="text" id="no" placeholder="เช่น 221"></div>
+      <div><label>เลขที่ <span style="color:#889;font-weight:400">(รันตามบริษัท · 3 หลัก)</span></label><input type="text" id="no" placeholder="เช่น 001"></div>
       <div class="full"><label>วันที่</label><div class="dw"><input type="text" id="date" class="dt-in" inputmode="numeric" placeholder="วว/ดด/พ.ศ." maxlength="10" autocomplete="off"><button type="button" class="dpk" title="เลือกจากปฏิทิน">📅</button><input type="date" class="dhid" tabindex="-1" aria-hidden="true"></div></div>
     </div>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap">
+      <button class="sec sm" id="bNoRun" type="button">↻ รันเลขที่ถัดไป (ตามบริษัทผู้จ่ายเงิน)</button>
+      <button class="sm" id="bNoSave" type="button">💾 บันทึกเลขที่</button>
+    </div>
+    <div class="hint" id="noInfo"></div>
   </div>
 
   <div class="panel"><h2><span class="n">2</span>ผู้รับเงิน (ลูกค้า)</h2>
@@ -140,10 +156,10 @@ button.sm{padding:4px 9px;font-size:12px}
     <div class="row" style="margin-top:10px;flex-wrap:wrap">
       <button class="sec sm" id="bSaveCust">＋ บันทึกลูกค้านี้เข้าฐานข้อมูล</button>
       <button class="sec sm" id="bDelCust" style="display:none">ลบออกจากฐาน</button>
-      <button class="sec sm" id="bXlsCust">ส่งออกฐานลูกค้า (Excel)</button>
-      <button class="sec sm" id="bImpCust">นำเข้าฐาน (Excel .xls/.xlsx)</button>
+      <button class="sec sm" id="bXlsCust" style="display:none">ส่งออกฐานลูกค้า (Excel)</button>
+      <button class="sec sm" id="bImpCust" style="display:none">นำเข้าฐาน (Excel .xls/.xlsx)</button>
     </div>
-    <div class="hint">ลูกค้าที่เพิ่มเองเก็บไว้ในเบราว์เซอร์นี้ และขึ้นก่อนในผลค้นหา (ติดป้าย ★) — แนะนำกด "ส่งออกฐานลูกค้า (Excel)" เก็บสำรองไว้ด้วย</div>
+    <div class="hint">ลูกค้าที่เพิ่มเองเก็บไว้ในเบราว์เซอร์นี้ และขึ้นก่อนในผลค้นหา (ติดป้าย ★) — แนะนำกด "ส่งออก Excel" ในกล่อง "ฐานข้อมูล" (ด้านบน) เก็บสำรองไว้ด้วย</div>
   </div>
 
   <div class="panel"><h2><span class="n">3</span>ผู้จ่ายเงิน</h2>
@@ -156,15 +172,15 @@ button.sm{padding:4px 9px;font-size:12px}
     <div class="row" style="margin-top:10px;flex-wrap:wrap">
       <button class="sec sm" id="bSavePay">＋ บันทึกผู้จ่ายเงินนี้เข้าฐานข้อมูล</button>
       <button class="sec sm" id="bDelPay" style="display:none">ลบออกจากฐาน</button>
-      <button class="sec sm" id="bExpPay">ส่งออก (Excel)</button>
-      <button class="sec sm" id="bImpPay">นำเข้า (Excel)</button>
+      <button class="sec sm" id="bExpPay" style="display:none">ส่งออก (Excel)</button>
+      <button class="sec sm" id="bImpPay" style="display:none">นำเข้า (Excel)</button>
     </div>
-    <div class="hint">ผู้จ่ายเงินที่บันทึกไว้ขึ้นในดรอปดาวน์ด้านบน (ติดป้าย ★)</div>
+    <div class="hint">ผู้จ่ายเงินที่บันทึกไว้ขึ้นในดรอปดาวน์ด้านบน (ติดป้าย ★) — ส่งออก/นำเข้า Excel ใช้กล่อง "ฐานข้อมูล" ด้านบนสุด</div>
   </div>
 
   <div class="panel"><h2><span class="n">4</span>รายการ</h2>
     <div id="items"></div>
-    <div class="hint">เลือกรายการจากดรอปดาวน์ แล้วแก้ข้อความต่อได้ (เช่น เปลี่ยน % หรือไตรมาส)</div>
+    <div class="hint">เลือกรายการจากดรอปดาวน์ หรือพิมพ์ข้อความเอง แล้วกด "★ เก็บ" เพื่อเก็บเป็นตัวเลือก (หมวด ★ รายการที่เพิ่มเอง) — ส่งออก/นำเข้า Excel ในกล่อง "ฐานข้อมูล" ด้านบนสุด</div>
     <div class="row" style="margin-top:8px"><b>รวมเงิน:</b><span id="totTxt" style="font-size:16px;font-weight:700;color:#1f3a5f"></span></div>
     <div class="hint" id="totWords"></div>
   </div>
@@ -177,6 +193,12 @@ button.sm{padding:4px 9px;font-size:12px}
       <div class="tr"><label>วันที่โอน</label><div class="dw"><input type="text" id="t_date" class="dt-in" inputmode="numeric" placeholder="วว/ดด/พ.ศ." maxlength="10" autocomplete="off"><button type="button" class="dpk" title="เลือกจากปฏิทิน">📅</button><input type="date" class="dhid" tabindex="-1" aria-hidden="true"></div></div>
       <div class="tr"><label>เลขที่บัญชี</label><input type="text" id="t_acct"></div>
       <div class="tr"><label>ธนาคาร <span style="color:#99a">(พิมพ์ค้นหา/เลือก · ลบให้ว่าง = ไม่ระบุ)</span></label><div class="dw"><input type="text" id="t_bank" autocomplete="off" placeholder="พิมพ์ค้นหา หรือพิมพ์ชื่อธนาคารเอง"><button type="button" class="dpk" id="bBankBtn" title="เลือกธนาคาร">▾</button><div id="bankList" class="cbl"></div></div></div>
+      <div class="full" id="bankBox" style="background:#f4f7fb;border:1px solid #dbe3ee;border-radius:8px;padding:8px 10px">
+        <label style="margin-bottom:4px">บัญชีที่บันทึกไว้ของลูกค้า (การ์ด 2)</label>
+        <select id="bankSel"></select>
+        <div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="sec sm" id="bBankSave" type="button">💾 บันทึกบัญชี/ธนาคารนี้ไว้กับลูกค้า</button><button class="sec sm" id="bBankDel" type="button" style="display:none">🗑 ลบบัญชีที่เลือก</button></div>
+        <div class="hint" id="bankInfo" style="margin-top:4px"></div>
+      </div>
       <div class="tr"><label>ยอดโอน <span class="chk" style="display:inline-flex"><input type="checkbox" id="t_auto" checked> อัตโนมัติ</span></label><input type="text" id="t_amt"></div>
       <div class="full chk"><input type="checkbox" id="w_on" checked><label for="w_on" style="margin:0;font-size:13px;color:#1c2330">มีใบหัก ณ ที่จ่าย</label></div>
       <div class="w"><label>เลขที่ใบหัก</label><input type="text" id="w_no"></div>
@@ -319,8 +341,8 @@ function start(){
   let h='';
   for(let i=0;i<NROWS;i++){
     h+=`<div class="item"><div class="no">${i+1}</div><div>
-      <select data-i="${i}" class="isel"><option value="">— เลือกรายการ —</option>${ITEM_GROUPS.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select>
-      <input type="text" class="itxt" data-i="${i}" placeholder="รายการ"></div>
+      <select data-i="${i}" class="isel">${itemOptsHTML()}</select>
+      <div style="display:flex;gap:6px"><input type="text" class="itxt" data-i="${i}" placeholder="รายการ (พิมพ์เองได้)"><button type="button" class="sec sm iadd" data-i="${i}" title="เก็บข้อความนี้ไว้เป็นตัวเลือกในดรอปดาวน์" style="white-space:nowrap">★ เก็บ</button></div></div>
       <input type="text" class="amt" data-i="${i}" inputmode="decimal" placeholder="0.00"></div>`;
   }
   $('items').innerHTML=h;
@@ -346,7 +368,7 @@ function start(){
   $('t_amt').addEventListener('input',()=>{$('t_auto').checked=false});
   $('t_auto').addEventListener('change',()=>{ if($('t_auto').checked)onChange() });
   document.querySelectorAll('.amt').forEach(a=>a.addEventListener('blur',()=>{const s=toSat(a.value);if(a.value.trim())a.value=fmt(s)}));
-  loadSample(true);render();docs=[collect()];cur=0;renderBar();
+  loadSample(true);try{initNo()}catch(e){}render();docs=[collect()];cur=0;renderBar();
 }
 function applyPayer(i){const p=payers()[i]||PAYERS[PAYERS.length-1];$('p_n').value=p.n;$('p_x').value=p.x;$('p_a').value=p.a}
 
@@ -364,7 +386,7 @@ function showRes(){
 function pick(i){
   const c=cRes[i];if(!c)return;
   $('c_n').value=c.n;$('c_h').value=c.h;$('c_s').value=c.s;$('c_r').value=c.r;$('c_t').value=c.t;$('c_d').value=c.d;$('c_p').value=c.p;$('c_x').value=c.x;$('c_z').value=c.z||zipLookup(c.p,c.d,c.t);zKey=[c.p,c.d,c.t].map(strip).join('|');
-  cl.style.display='none';$('csearch').value='';onChange();refreshDel();
+  cl.style.display='none';$('csearch').value='';onChange();refreshDel();try{autoBank()}catch(e){}
 }
 $('csearch').addEventListener('input',showRes);
 $('csearch').addEventListener('keydown',e=>{
@@ -451,6 +473,7 @@ function autoZip(){
   const z=zipLookup($('c_p').value,$('c_d').value,$('c_t').value);if(z)$('c_z').value=z;
 }
 function onChange(){
+  try{refreshBankSel()}catch(e){}
   updGeo();autoZip();
   const st=state();
   $('custWrap').style.display=st.mode==='c'?'block':'none';
@@ -574,7 +597,7 @@ try{MY=JSON.parse(store.get('rc_custom')||'[]')}catch(e){MY=[]}
 const CK=['n','h','s','r','t','d','p','z','x','a'];
 function allCust(){const names=new Set(MY.map(c=>c.n));return MY.map(c=>({...c,m:1})).concat(CUST.filter(c=>!names.has(c.n)))}
 function updCount(){$('ccount').textContent=CUST.length+' ราย'+(MY.length?` + เพิ่มเอง ${MY.length}`:'')}
-function persistMY(){try{localStorage.setItem('rc_custom',JSON.stringify(MY));return true}catch(e){toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ — ใช้ "ส่งออกฐาน" เก็บไฟล์ไว้แทน');return false}}
+function persistMY(){try{updDataInfo()}catch(e){}try{localStorage.setItem('rc_custom',JSON.stringify(MY));return true}catch(e){toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ — ใช้ "ส่งออกฐาน" เก็บไฟล์ไว้แทน');return false}}
 function curCust(){return {n:$('c_n').value.trim(),h:$('c_h').value.trim(),s:$('c_s').value.trim(),r:$('c_r').value.trim(),t:$('c_t').value.trim(),d:$('c_d').value.trim(),p:$('c_p').value.trim(),z:$('c_z').value.trim(),x:$('c_x').value.trim(),a:(MY.find(m=>m.n===$('c_n').value.trim())||{}).a||todayISO()}}
 function upsert(c){const i=MY.findIndex(m=>m.n===c.n);if(i>=0){MY[i]=c;return 'updated'}MY.unshift(c);return 'added'}
 function refreshDel(){$('bDelCust').style.display=MY.some(m=>m.n===$('c_n').value.trim())?'inline-block':'none'}
@@ -650,7 +673,7 @@ try{MYP=JSON.parse(store.get('rc_payers')||'[]')}catch(e){MYP=[]}
 function payers(){const B=PAYERS.slice(0,-1);return B.concat(MYP.filter(m=>!B.some(b=>b.n===m.n&&b.x===m.x&&b.a===m.a)).map(p=>({...p,l:'★ '+p.n})),[PAYERS[PAYERS.length-1]])}
 function fillPayerSel(v){$('payerSel').innerHTML=payers().map((p,i)=>`<option value="${i}">${esc(p.l)}</option>`).join('');$('payerSel').value=String(v)}
 function curPayer(){return {n:$('p_n').value.trim(),x:$('p_x').value.trim(),a:$('p_a').value.trim()}}
-function persistMYP(){try{localStorage.setItem('rc_payers',JSON.stringify(MYP))}catch(e){toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ — ใช้ "ส่งออก" เก็บไฟล์ไว้แทน')}}
+function persistMYP(){try{updDataInfo()}catch(e){}try{localStorage.setItem('rc_payers',JSON.stringify(MYP))}catch(e){toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ — ใช้ "ส่งออก" เก็บไฟล์ไว้แทน')}}
 function refreshDelPay(){$('bDelPay').style.display=MYP.some(m=>m.n===$('p_n').value.trim())?'inline-block':'none'}
 $('p_n').addEventListener('input',refreshDelPay);
 $('payerSel').addEventListener('change',refreshDelPay);
@@ -683,6 +706,184 @@ $('fPay').addEventListener('change',async e=>{
   }catch(err){toast('ไฟล์ฐานผู้จ่ายเงินไม่ถูกต้อง'+(err&&err.message&&err.message!=='bad'?' — '+err.message:''))}
 });
 
+/* ---------- รายการที่เพิ่มเอง + ส่งออก/นำเข้า Excel รวมที่เดียว ---------- */
+let MYI=[];
+try{MYI=JSON.parse(store.get('rc_items')||'[]')}catch(e){MYI=[]}
+if(!Array.isArray(MYI))MYI=[];
+const builtinItems=()=>ITEM_GROUPS.reduce((a,g)=>a.concat(g[1]),[]);
+function persistMYI(){try{localStorage.setItem('rc_items',JSON.stringify(MYI))}catch(e){toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ — ใช้ "ส่งออก Excel" เก็บไฟล์ไว้แทน')}}
+function itemOptsHTML(){
+  return '<option value="">— เลือกรายการ —</option>'
+    +(MYI.length?`<optgroup label="★ รายการที่เพิ่มเอง">${MYI.map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`:'')
+    +ITEM_GROUPS.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(t=>`<option>${esc(t)}</option>`).join('')}</optgroup>`).join('');
+}
+function updDataInfo(){
+  $('dataInfo').textContent=`ในเบราว์เซอร์นี้: ลูกค้าที่เพิ่มเอง ${MY.length} · ผู้จ่ายเงินที่เพิ่มเอง ${MYP.length} · รายการที่เพิ่มเอง ${MYI.length} · เลขที่ที่บันทึก ${NOLOG.length} ครั้ง · บัญชีธนาคารลูกค้า ${CBANKS.length}`;
+  $('myItemsList').innerHTML=MYI.length?MYI.map((t,i)=>`<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><span style="flex:1;font-size:12.5px">${esc(t)}</span><button type="button" class="sec sm idel" data-k="${i}">✕ ลบ</button></div>`).join(''):'<div class="hint" style="margin:0">ยังไม่มี — พิมพ์ข้อความในการ์ด 4 แล้วกด "★ เก็บ"</div>';
+}
+function refreshItemSelects(){document.querySelectorAll('.isel').forEach(s=>{s.innerHTML=itemOptsHTML();s.value=''});updDataInfo()}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('.iadd');
+  if(a){
+    const t=(document.querySelector(`.itxt[data-i="${a.dataset.i}"]`).value||'').replace(/\s+/g,' ').trim();
+    if(!t){toast('พิมพ์ข้อความรายการก่อน แล้วกด ★ เก็บ');return}
+    if(builtinItems().includes(t)||MYI.includes(t)){toast('มีข้อความนี้ในตัวเลือกอยู่แล้ว');return}
+    MYI.unshift(t);persistMYI();refreshItemSelects();toast('เก็บเป็นตัวเลือกแล้ว (หมวด ★ รายการที่เพิ่มเอง)');return;
+  }
+  const d=e.target.closest&&e.target.closest('.idel');
+  if(d){MYI.splice(+d.dataset.k,1);persistMYI();refreshItemSelects();toast('ลบออกจากรายการที่เพิ่มเองแล้ว')}
+});
+function addSheet(wb,name,hdr,rows,widths){
+  const ws=XLSX.utils.aoa_to_sheet([hdr].concat(rows).map(r=>r.map(v=>String(v==null?'':v))));
+  Object.keys(ws).forEach(k=>{if(k[0]!=='!'){ws[k].t='s';ws[k].v=String(ws[k].v);delete ws[k].z}});
+  ws['!cols']=widths.map(w=>({wch:w}));ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,name);
+}
+$('bXlsAll').onclick=()=>{
+  if(!window.XLSX){toast('โหลดไลบรารี Excel ไม่ได้ (ต้องต่ออินเทอร์เน็ต)');return}
+  saveFile('ฐานข้อมูลใบเสร็จ.xlsx','xlsx',XLSX_MIME,async()=>{
+    const wb=XLSX.utils.book_new();
+    addSheet(wb,'ฐานลูกค้า',['รายชื่อ','ที่อยู่เลขที่','ตรอก/ซอย','ถนน','แขวง/ตำบล','เขต/อำเภอ','จังหวัด','รหัสไปรษณีย์','เลขประจำตัวผู้เสียภาษี','วันที่เพิ่มข้อมูล','ที่มา'],
+      allCust().map(c=>[c.n,c.h,c.s,c.r,c.t,c.d,c.p,c.z||zipLookup(c.p,c.d,c.t),c.x,c.a?thShort(c.a):'',c.m?'เพิ่มเอง':'ไฟล์ Excel เดิม']),[44,22,22,22,18,20,18,12,20,16,14]);
+    const B=PAYERS.slice(0,-1);
+    addSheet(wb,'ฐานผู้จ่ายเงิน',['ชื่อผู้จ่ายเงิน','เลขประจำตัวผู้เสียภาษี','ที่อยู่','ที่มา'],
+      B.map(p=>[p.n,p.x,p.a,'ในระบบ']).concat(MYP.filter(m=>!B.some(b=>b.n===m.n&&b.x===m.x&&b.a===m.a)).map(p=>[p.n,p.x,p.a,'เพิ่มเอง'])),[44,22,80,12]);
+    addSheet(wb,'รายการ',['กลุ่ม','รายการ','ที่มา'],
+      MYI.map(t=>['★ รายการที่เพิ่มเอง',t,'เพิ่มเอง']).concat(ITEM_GROUPS.reduce((a,g)=>a.concat(g[1].map(t=>[g[0],t,'ในระบบ'])),[])),[28,90,12]);
+    addSheet(wb,'บัญชีธนาคารลูกค้า',['ผู้รับเงิน (ลูกค้า)','เลขที่บัญชี','ธนาคาร'],CBANKS.map(b=>[b.c,b.a,b.b]),[44,22,30]);
+    addSheet(wb,'เลขที่ใบเสร็จ',['บริษัท (ผู้จ่ายเงิน)','ผู้รับเงิน (ลูกค้า)','รวมเงิน','เล่มที่','เลขที่','ปี (พ.ศ.)','วันที่ใบเสร็จ','วันที่บันทึก','เวลาบันทึก'],
+      NOLOG.slice().sort((a,b)=>a.d<b.d?-1:1).map(e=>[e.p,e.c||'',e.tot||'',e.bk,e.no,e.y,e.rd?thShort(e.rd):'',fmtDT(e.d).d,fmtDT(e.d).t]),[44,36,14,14,10,10,14,14,12]);
+    return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:XLSX_MIME});
+  });
+};
+$('bImpAll').onclick=()=>$('fAll').click();
+$('fAll').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(!window.XLSX)throw new Error('โหลดไลบรารี Excel ไม่ได้ (ต้องต่ออินเทอร์เน็ต)');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',raw:true});
+    const R={c:[0,0,0],p:[0,0,0],i:[0,0],n:[0,0],b:[0,0]};let used=0;
+    wb.SheetNames.forEach(nm=>{
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});
+      const head=(rows[0]||[]).map(h=>String(h||'').trim());
+      let kind=null;
+      if(head.includes('วันที่บันทึก'))kind='n';else if(head.includes('เลขที่บัญชี')&&head.includes('ธนาคาร'))kind='b';else if(head.includes('ชื่อผู้จ่ายเงิน'))kind='p';
+      else if(head.includes('รายชื่อ')||head.includes('ที่อยู่เลขที่')||head.includes('จังหวัด'))kind='c';
+      else if(head.includes('รายการ'))kind='i';
+      else if(/ผู้จ่าย/.test(nm))kind='p';else if(/ลูกค้า/.test(nm))kind='c';else if(/รายการ/.test(nm))kind='i';
+      if(!kind)return;used++;
+      if(kind==='c'){
+        const base=new Set(CUST.map(custKey));
+        tableToObjs(rows,CMAP,['n','h','s','r','t','d','p','z','x','a']).forEach(o=>{
+          const c0=normCust(o,false);if(!c0.n)return;
+          if(base.has(custKey(c0))&&!MY.some(m=>m.n===c0.n)){R.c[2]++;return}
+          const c=normCust(o,true);const old=MY.find(m=>m.n===c.n);if(old&&!c.a)c.a=old.a||'';if(!c.a)c.a=todayISO();
+          upsert(c)==='added'?R.c[0]++:R.c[1]++;
+        });
+      }else if(kind==='p'){
+        const B=PAYERS.slice(0,-1);
+        tableToObjs(rows,PMAP,['n','x','a']).forEach(o=>{
+          const p={n:cellStr(o.n),x:cellStr(o.x),a:cellStr(o.a)};if(!p.n)return;
+          if(/^\d{12}$/.test(p.x))p.x='0'+p.x;
+          if(B.some(b=>b.n===p.n&&b.x===p.x&&b.a===p.a)){R.p[2]++;return}
+          const i=MYP.findIndex(m=>m.n===p.n);if(i>=0){MYP[i]=p;R.p[1]++}else{MYP.push(p);R.p[0]++}
+        });
+      }else if(kind==='b'){
+        const ix=n=>head.indexOf(n);
+        rows.slice(1).forEach(r=>{
+          const c=cellStr(r[ix('ผู้รับเงิน (ลูกค้า)')]),a=cellStr(r[ix('เลขที่บัญชี')]),b=cellStr(r[ix('ธนาคาร')]);if(!c||(!a&&!b))return;
+          const i=CBANKS.findIndex(x=>x.c===c&&x.a===a);
+          if(i>=0){if(CBANKS[i].b===b){R.b[1]++;return}CBANKS[i].b=b;R.b[0]++}else{CBANKS.push({c,a,b,d:new Date().toISOString()});R.b[0]++}
+        });
+      }else if(kind==='n'){
+        const ix=n=>head.indexOf(n);
+        rows.slice(1).forEach(r=>{
+          const p=cellStr(r[ix('บริษัท (ผู้จ่ายเงิน)')]),no=cellStr(r[ix('เลขที่')]);if(!p||!no)return;
+          const dm=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(cellStr(r[ix('วันที่บันทึก')])),tm=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(cellStr(r[ix('เวลาบันทึก')]))||[0,0,0,0];
+          if(!dm){R.n[1]++;return}
+          const dt=new Date(+dm[3]-(+dm[3]>2400?543:0),+dm[2]-1,+dm[1],+tm[1],+tm[2],+(tm[3]||0)),d=dt.toISOString();
+          const y=parseInt(cellStr(r[ix('ปี (พ.ศ.)')]),10)||(+dm[3]);
+          if(NOLOG.some(e=>e.p===p&&e.no===no&&e.y===y&&e.d===d)){R.n[1]++;return}
+          NOLOG.push({p,c:ix('ผู้รับเงิน (ลูกค้า)')>=0?cellStr(r[ix('ผู้รับเงิน (ลูกค้า)')]):'',tot:ix('รวมเงิน')>=0?(parseFloat(String(r[ix('รวมเงิน')]).replace(/,/g,''))||0):0,bk:cellStr(r[ix('เล่มที่')]),no,y,rd:beToISO(cellStr(r[ix('วันที่ใบเสร็จ')])),d});R.n[0]++;
+        });
+      }else{
+        const col=head.includes('รายการ')?head.indexOf('รายการ'):0,B=builtinItems();
+        rows.slice(head.includes('รายการ')?1:0).forEach(r=>{
+          const t=cellStr(r[col]);if(!t)return;
+          if(B.includes(t)||MYI.includes(t)){R.i[1]++;return}
+          MYI.push(t);R.i[0]++;
+        });
+      }
+    });
+    if(!used){toast('ไม่พบชีทที่รู้จัก (ฐานลูกค้า / ฐานผู้จ่ายเงิน / รายการ / เลขที่ใบเสร็จ / บัญชีธนาคารลูกค้า)');return}
+    persistMY();updCount();refreshDel();persistMYP();fillPayerSel($('payerSel').value);refreshDelPay();persistMYI();refreshItemSelects();persistNOLOG();persistCBANKS();refreshBankSel(true);updNoInfo();
+    toast(`นำเข้าแล้ว — ลูกค้า: +${R.c[0]} อัปเดต ${R.c[1]} ข้าม ${R.c[2]} · ผู้จ่ายเงิน: +${R.p[0]} อัปเดต ${R.p[1]} ข้าม ${R.p[2]} · รายการ: +${R.i[0]} ข้าม ${R.i[1]} · เลขที่: +${R.n[0]} ข้าม ${R.n[1]} · บัญชีธนาคาร: +${R.b[0]} ข้าม ${R.b[1]}`);
+  }catch(err){toast('ไฟล์ไม่ถูกต้อง'+(err&&err.message&&err.message!=='bad'?' — '+err.message:''))}
+});
+setTimeout(()=>{try{refreshItemSelects()}catch(e){}},0);
+
+/* ---------- บัญชีธนาคารของลูกค้า: บันทึกเป็นตัวเลือก ---------- */
+let CBANKS=[];
+try{CBANKS=JSON.parse(store.get('rc_banks')||'[]')}catch(e){CBANKS=[]}
+if(!Array.isArray(CBANKS))CBANKS=[];
+function persistCBANKS(){try{localStorage.setItem('rc_banks',JSON.stringify(CBANKS))}catch(e){toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ — ใช้ "ส่งออก Excel" เก็บไฟล์ไว้แทน')}}
+let bankKey='';
+function bankList(){const c=$('c_n').value.trim();return c?CBANKS.filter(b=>b.c===c):[]}
+function refreshBankSel(force){
+  const c=$('c_n').value.trim(),L=bankList(),k=c+'|'+L.map(b=>b.a+'/'+b.b).join(',');
+  if(!force&&k===bankKey)return;bankKey=k;
+  const sel=$('bankSel');
+  sel.innerHTML='<option value="">'+(L.length?'— เลือกบัญชีที่บันทึกไว้ ('+L.length+' บัญชี) —':(c?'— ลูกค้ารายนี้ยังไม่มีบัญชีที่บันทึกไว้ —':'— เลือก/กรอกชื่อลูกค้าก่อน —'))+'</option>'+L.map((b,i)=>`<option value="${i}">${esc(b.a||'(ไม่มีเลขที่บัญชี)')} · ${esc(b.b||'ไม่ระบุธนาคาร')}</option>`).join('');
+  const cur=$('t_acct').value.trim(),j=cur?L.findIndex(x=>x.a===cur):-1;
+  if(j>=0)sel.value=String(j);
+  $('bBankDel').style.display=j>=0?'inline-block':'none';
+}
+function applyBank(i){const b=bankList()[i];if(!b)return;$('t_acct').value=b.a||'';$('t_bank').value=b.b||'';onChange()}
+function autoBank(){refreshBankSel(true);const L=bankList();if(L.length&&!$('t_acct').value.trim()){const j=L.length-1;$('bankSel').value=String(j);applyBank(j);$('bBankDel').style.display='inline-block'}}
+$('bankSel').onchange=()=>{const v=$('bankSel').value;$('bBankDel').style.display=v===''?'none':'inline-block';if(v!=='')applyBank(+v)};
+$('bBankSave').onclick=()=>{
+  const c=$('c_n').value.trim(),a=$('t_acct').value.trim(),b=$('t_bank').value.trim();
+  if(!c){toast('กรุณากรอก/เลือกชื่อลูกค้า (การ์ด 2) ก่อน');return}
+  if(!a&&!b){toast('กรุณากรอกเลขที่บัญชีหรือธนาคารก่อน');return}
+  const i=CBANKS.findIndex(x=>x.c===c&&x.a===a);
+  if(i>=0){CBANKS[i].b=b;CBANKS[i].d=new Date().toISOString()}else CBANKS.push({c,a,b,d:new Date().toISOString()});
+  persistCBANKS();refreshBankSel(true);const j=bankList().findIndex(x=>x.a===a);if(j>=0)$('bankSel').value=String(j);$('bBankDel').style.display='inline-block';updDataInfo();
+  toast(`บันทึกบัญชี ${a||'-'} (${b||'ไม่ระบุธนาคาร'}) ของ "${c}" แล้ว`);
+};
+$('bBankDel').onclick=()=>{const v=$('bankSel').value;if(v==='')return;const b=bankList()[+v];if(!b)return;
+  CBANKS.splice(CBANKS.indexOf(b),1);persistCBANKS();refreshBankSel(true);updDataInfo();toast('ลบบัญชีที่เลือกแล้ว')};
+$('c_n').addEventListener('change',autoBank);
+/* ---------- เลขที่ใบเสร็จ: รันตามบริษัท · บันทึก (Save) · เริ่ม 001 ทุกปีใหม่ ---------- */
+let NOLOG=[];
+try{NOLOG=JSON.parse(store.get('rc_nolog')||'[]')}catch(e){NOLOG=[]}
+if(!Array.isArray(NOLOG))NOLOG=[];
+function persistNOLOG(){try{localStorage.setItem('rc_nolog',JSON.stringify(NOLOG))}catch(e){toast('เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ — ใช้ "ส่งออก Excel" เก็บไฟล์ไว้แทน')}}
+const pad3=n=>String(n).padStart(3,'0');
+function noYear(){const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(($('date').value||'').trim());return m?(+m[3]>2400?+m[3]:+m[3]+543):new Date().getFullYear()+543}
+function lastNo(p,y){let b=null;NOLOG.forEach(e=>{if(e.p===p&&e.y===y&&(!b||e.d>b.d))b=e});return b}
+function nextNo(p,y){const l=lastNo(p,y);if(!l)return pad3(1);const n=parseInt(String(l.no).replace(/\D/g,''),10);return isNaN(n)?incNo(l.no):pad3(n+1)}
+function fmtDT(iso){const t=new Date(iso);if(isNaN(t))return {d:'',t:''};const z=n=>String(n).padStart(2,'0');return {d:`${z(t.getDate())}/${z(t.getMonth()+1)}/${t.getFullYear()+543}`,t:`${z(t.getHours())}:${z(t.getMinutes())}:${z(t.getSeconds())}`}}
+function curPayerName(){const L=payers(),p=L[+$('payerSel').value];return (p&&p.n)||$('p_n').value.trim()}
+function updNoInfo(name){
+  const p=name!=null?name:curPayerName(),y=noYear();
+  if(!p){$('noInfo').textContent='เลือกบริษัทผู้จ่ายเงิน (การ์ด 3) เพื่อรันเลขที่ตามบริษัท';return}
+  const l=lastNo(p,y);
+  $('noInfo').textContent=l?`บริษัท "${p}" ปี ${y}: เลขที่ที่บันทึกล่าสุด ${l.no} (เมื่อ ${fmtDT(l.d).d} ${fmtDT(l.d).t}) → ถัดไป ${nextNo(p,y)}`:`บริษัท "${p}" ปี ${y}: ยังไม่เคยบันทึกเลขที่ → เริ่มที่ ${pad3(1)}`;
+}
+function autoNo(name,quiet2){const p=name!=null?name:curPayerName();if(!p)return;$('no').value=nextNo(p,noYear());updNoInfo(p);if(!quiet2)onChange()}
+$('bNoRun').onclick=()=>{autoNo();toast('รันเลขที่ถัดไปแล้ว')};
+$('bNoSave').onclick=()=>{
+  const p=curPayerName(),no=$('no').value.trim();
+  if(!p){toast('เลือกหรือกรอกชื่อบริษัทผู้จ่ายเงินก่อน');return}
+  if(!no){toast('กรุณากรอกเลขที่ก่อน');return}
+  const st=state();NOLOG.push({p,c:$('c_n').value.trim(),tot:st.total/100,bk:$('book').value.trim(),no,y:noYear(),rd:beToISO($('date').value)||todayISO(),d:new Date().toISOString()});
+  persistNOLOG();updNoInfo();updDataInfo();
+  toast(`บันทึกเลขที่ ${no} ของ "${p}" แล้ว (${fmtDT(NOLOG[NOLOG.length-1].d).d})`);
+};
+$('payerSel').addEventListener('change',()=>{const L=payers(),p=L[+$('payerSel').value];if(p&&p.n)autoNo(p.n,true);else updNoInfo('')});
+$('p_n').addEventListener('change',()=>updNoInfo());
+let NOYEAR=0;
+$('date').addEventListener('blur',()=>{const y=noYear();if(y!==NOYEAR){NOYEAR=y;if(NOLOG.length&&curPayerName())autoNo();else updNoInfo()}});
+function initNo(){NOYEAR=noYear();const p=curPayerName();if(p&&NOLOG.some(e=>e.p===p))autoNo(p,true);else updNoInfo()}
 /* ---------- save helpers ---------- */
 async function saveFile(name,ext,mime,producer){
   let handle=null;
