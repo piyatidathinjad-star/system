@@ -389,6 +389,30 @@ window.libsReady = (function () {
     return { bank: 'SCB', account, records: out };
   }
 
+  /* SCB รูปแบบใหม่ (HISTSTMT_*.CSV): Account Number, Account Name, Account Type, Currency Code, Branch Code, Date, Time, Tr Code, Tr Description, Channel, Cheque No., Withdrawal, Deposit, Outstanding Balance, Description */
+  function parseSCB2(rows) {
+    const hi = rows.findIndex(r => (r || []).some(c => normH(c) === normH('Tr Code')) && (r || []).some(c => normH(c) === normH('Outstanding Balance')));
+    const H = rows[hi].map(normH), ix = (n, d) => { const k = H.indexOf(normH(n)); return k >= 0 ? k : d; };
+    const cA = ix('Account Number', 0), cD = ix('Date', 5), cT = ix('Time', 6), cTr = ix('Tr Code', 7), cCh = ix('Channel', 9), cCq = ix('Cheque No.', 10),
+          cW = ix('Withdrawal', 11), cDp = ix('Deposit', 12), cB = ix('Outstanding Balance', 13), cDs = ix('Description', 14);
+    const out = []; let account = '';
+    for (let i = hi + 1; i < rows.length; i++) {
+      const r = rows[i];
+      const m = String(r[cD] || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) continue;
+      account = account || digits(r[cA]);
+      let y = +m[3]; if (y > 2400) y -= 543;
+      const d = serial(y, +m[2], +m[1]);
+      const t = tfrac(r[cT]);
+      const tx = (v) => cellS(String(v == null ? '' : v).trim());
+      out.push({
+        cells: [cellN(d), cellN(t), tx(r[cTr]), tx(r[cCh]), tx(r[cCq]), cellN(num(r[cW])), cellN(num(r[cDp])), cellN(num(r[cB])), tx(r[cDs])],
+        sort: d + t
+      });
+    }
+    return { bank: 'SCB', account, records: out };
+  }
+
   function parseKTB(aoa) {
     let account = '';
     for (const r of aoa.slice(0, 12)) if ((r[0] || '').toString().trim() === 'Account No.') account = digits(r[1]);
@@ -445,6 +469,7 @@ window.libsReady = (function () {
     if (/Transaction Date And Time/i.test(head) && !/Counter Party/i.test(head)) return parseBBLReport(rows);
     if (/Transaction Date and Time/i.test(head)) return parseBBL(rows);
     if (/^Account Number\|Date\|Time\|Transaction Code/m.test(head)) return parseSCB(rows);
+    if (/^Account Number\|Account Name\|.*\|Tr Code\|.*Outstanding Balance/mi.test(head)) return parseSCB2(rows);
     if (/วันที่ทำรายการ/.test(head) && /ยอดคงเหลือ/.test(head)) return parseKBANK(rows);
     if (/Teller Id/i.test(head)) return parseKTB(rows);
     return null;
