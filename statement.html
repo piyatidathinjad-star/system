@@ -1110,7 +1110,14 @@ window.libsReady = (function () {
     let lastKey = -Infinity;
     for (const it of items) { const kk = rowSortKey(sheet, it.vals); it.key = kk == null ? lastKey : kk; lastKey = it.key; }
     const slots = items.map(it => it.r0);
-    const sorted = items.slice().sort((a, b) => (a.key - b.key) || (a.isNew - b.isNew) || (a.r0 - b.r0));
+    // SCORP/SC only: within a day, 00:00:00 is the END of that day and 00:00:01 is the
+    // START of the day (the new day begins at 00:00:01). So a 00:00:00 row sorts after
+    // every other row of the SAME day. We adjust only the comparator key here, not the
+    // date cell nor the dedup key. Other groups (SCE/SCR/SCO, SCA) keep the original order.
+    const _scGrp = /^(SCORP_|SC_)/.test(String(sheet.name || ''));
+    const sortKey = (it) => { const k = it.key; if (k == null) return k; const day = Math.floor(k); return (k - day < 1e-6) ? (day + 1 - 1e-9) : k; };
+    const sorted = items.slice().sort((a, b) =>
+      (_scGrp ? (sortKey(a) - sortKey(b)) : (a.key - b.key)) || (a.isNew - b.isNew) || (a.r0 - b.r0));
     const rowMap = new Map();
     sorted.forEach((it, i) => { if (it.r0 !== slots[i]) rowMap.set(it.r0, slots[i]); it.row.r = slots[i]; });
     let lastOld = -1; sorted.forEach((it, i) => { if (!it.isNew) lastOld = i; });
