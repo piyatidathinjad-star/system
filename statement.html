@@ -371,6 +371,32 @@ window.libsReady = (function () {
     return { bank: 'KBANK', account, records: out };
   }
 
+  /* KBank รายการระหว่างวัน (TodayActivity*.csv): วันที่ของรายการ, เวลา, รายละเอียดรายการ, เลขที่เช็ค, จำนวนเงินหักบัญชี, จำนวนเงินนำฝากเข้าบัญชี, รหัส Teller, หมายเลข, สาขา
+     ไม่มียอดเงินคงเหลือ — ช่องทาง = "สาขา/หมายเลข" (เหมือนที่กรอกเองในชีต เช่น 1262/KMP24412) */
+  function parseKBANKToday(rows) {
+    let account = '';
+    for (const r of rows.slice(0, 9)) { const a = r.find(x => /'?\d{10}/.test(x || '')); if (a && /บัญชี/.test(r[0] || '')) { account = digits(a); break; } }
+    const hi = rows.findIndex(r => (r[0] || '').trim() === 'วันที่ของรายการ');
+    const out = [];
+    for (let i = hi + 1; i < rows.length; i++) {
+      const r = rows[i];
+      const m = (r[0] || '').match(/(\d{1,2})-(.+?)-(\d{4}|\d{2})\b/);
+      if (!m) continue;
+      const mon = THMON[m[2].trim()];
+      if (!mon) continue;
+      let y = +m[3]; if (y < 100) y += y > 40 ? 2500 : 2000;
+      if (y > 2400) y -= 543;
+      const d = serial(y, mon, +m[1]);
+      const t = tfrac(r[1]);
+      const br = String(r[8] == null ? '' : r[8]).trim(), no = String(r[7] == null ? '' : r[7]).trim();
+      out.push({
+        cells: [cellN(d), cellN(t), cellS(r[2]), cellN(num(r[3])), cellN(num(r[4])), cellN(num(r[5])), null, cellS(br && no ? br + '/' + no : (br || no)), null],
+        sort: d + t
+      });
+    }
+    return { bank: 'KBANK', account, records: out };
+  }
+
   function parseSCB(rows) {
     const out = []; let account = '';
     for (let i = 1; i < rows.length; i++) {
@@ -407,6 +433,32 @@ window.libsReady = (function () {
       const tx = (v) => cellS(String(v == null ? '' : v).trim());
       out.push({
         cells: [cellN(d), cellN(t), tx(r[cTr]), tx(r[cCh]), tx(r[cCq]), cellN(num(r[cW])), cellN(num(r[cDp])), cellN(num(r[cB])), tx(r[cDs])],
+        sort: d + t
+      });
+    }
+    return { bank: 'SCB', account, records: out };
+  }
+
+  /* SCB รายการระหว่างวัน (currentday.csv): Account Number, Record Number, Cheque Number, Transaction Code, Date, Time, Transfer Code, Branch Number, Amount
+     ไม่มียอดคงเหลือ/ช่องทาง/รายละเอียด — Amount บวก = เข้าบัญชี, ติดลบ = หักบัญชี  */
+  function parseSCBCurrent(rows) {
+    const hi = rows.findIndex(r => (r || []).some(c => normH(c) === normH('Record Number')) && (r || []).some(c => normH(c) === normH('Transaction Code')));
+    const H = rows[hi].map(normH), ix = (n, d) => { const k = H.indexOf(normH(n)); return k >= 0 ? k : d; };
+    const cA = ix('Account Number', 0), cCq = ix('Cheque Number', 2), cTr = ix('Transaction Code', 3), cD = ix('Date', 4), cT = ix('Time', 5), cAm = ix('Amount', 8);
+    const out = []; let account = '';
+    for (let i = hi + 1; i < rows.length; i++) {
+      const r = rows[i];
+      const m = String(r[cD] || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (!m) continue;
+      if (!account) { account = digits(r[cA]); if (account && account.length < 10) account = account.padStart(10, '0'); }
+      let y = +m[3]; if (y > 2400) y -= 543;
+      const d = serial(y, +m[2], +m[1]);
+      const t = tfrac(r[cT]);
+      const amt = num(r[cAm]); if (amt === null) continue;
+      const cq = String(r[cCq] == null ? '' : r[cCq]).trim();
+      out.push({
+        cells: [cellN(d), cellN(t), cellS(String(r[cTr] == null ? '' : r[cTr]).trim()), null, cellS(/^0*$/.test(cq) ? 'N/A' : cq),
+                amt < 0 ? cellN(Math.abs(amt)) : null, amt < 0 ? null : cellN(amt), null, null],
         sort: d + t
       });
     }
@@ -470,7 +522,9 @@ window.libsReady = (function () {
     if (/Transaction Date and Time/i.test(head)) return parseBBL(rows);
     if (/^Account Number\|Date\|Time\|Transaction Code/m.test(head)) return parseSCB(rows);
     if (/^Account Number\|Account Name\|.*\|Tr Code\|.*Outstanding Balance/mi.test(head)) return parseSCB2(rows);
+    if (/^Account Number\|Record Number\|Cheque Number\|Transaction Code\|Date\|Time/mi.test(head)) return parseSCBCurrent(rows);
     if (/วันที่ทำรายการ/.test(head) && /ยอดคงเหลือ/.test(head)) return parseKBANK(rows);
+    if (/วันที่ของรายการ/.test(head) && /รายละเอียดรายการ/.test(head)) return parseKBANKToday(rows);
     if (/Teller Id/i.test(head)) return parseKTB(rows);
     return null;
   }
